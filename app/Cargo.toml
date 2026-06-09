@@ -1,0 +1,12 @@
+[package]
+name = "neuro-cars"
+version = "0.1.0"
+edition = "2021"
+
+[[bin]]
+name = "neuro-cars"
+path = "src/main.rs"
+
+[dependencies]
+evo_core = { path = "../core" }
+macroquad = "0.4"

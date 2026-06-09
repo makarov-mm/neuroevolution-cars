@@ -1,0 +1,8 @@
+[package]
+name = "evo_core"
+version = "0.1.0"
+edition = "2021"
+description = "Dependency-free core: neural net, genetic algorithm, car physics, raycasting"
+
+[lib]
+path = "src/lib.rs"
