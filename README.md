@@ -110,3 +110,9 @@ neuroevolution-cars/
 > `app` (macroquad) code type-checks against the macroquad 0.4 API, but I could **not
 > run the window itself** in my environment (no display/GPU there). If anything in the
 > rendering needs a small tweak on your machine, send me the error and I'll fix it.
+
+## Support
+
+If you found this project interesting or useful, you can support my work:
+
+[![GitHub Sponsors](https://img.shields.io/github/sponsors/makarov-mm?style=flat&logo=github)](https://github.com/sponsors/makarov-mm)
