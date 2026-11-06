@@ -8,22 +8,24 @@ completing clean laps over a few dozen generations.
 
 Rendering is done with [macroquad](https://macroquad.rs). The "brain" — neural net,
 genetic algorithm, car physics and ray casting — lives in a separate, dependency-free
-crate that is fully unit-tested.
+crate that also runs headless, so a seed reproduces a run exactly.
 
 ## What you see
 
 - The track (asphalt band with bright borders) and faint checkpoint gates.
 - The whole population driving at once; the current leader is gold and shows its
-  sensor rays and a fading trail.
-- A HUD with generation, alive count, current/best-ever fitness and the leader's lap
-  count, plus a best-fitness-per-generation graph.
+  sensor rays and a fading trail. The lead only changes hands when another car is a
+  whole gate ahead (or the leader crashes), so the gold car does not flicker between
+  cars running neck and neck.
+- A HUD with generation, alive count, the leader's gates and laps, the best score
+  ever, plus a best-score-per-generation graph.
 
 ## Screenshot
 ![Screenshot](screenshot.png)  
 
 ## Requirements
 
-- A recent stable Rust toolchain (Rust ≥ 1.80 recommended).
+- A stable Rust toolchain, 1.85 or newer (edition 2024).
 - A GPU with OpenGL (macroquad). On **Linux** you may need the usual dev libraries:
   `sudo apt install libx11-dev libxi-dev libgl1-mesa-dev libasound2-dev`.
   On Windows and macOS nothing extra is required.
@@ -44,6 +46,7 @@ Controls:
 | Up / Down (or +/−) | Simulation speed ×1…×20 |
 | F | Follow the leader (zoom in) |
 | R | Start a fresh run with a new seed |
+| Esc | Quit |
 
 ### Watch it learn without a window
 
@@ -52,16 +55,6 @@ cargo run -p evo_core --release --example headless
 ```
 
 Prints the best score, gates passed and laps per generation to the terminal.
-
-### Tests
-
-```
-cargo test -p evo_core
-```
-
-Covers the geometry (ray/segment, segment/segment, point/segment), the network
-(genome size, output bounds), track construction, and a smoke test that evolution
-runs and improves.
 
 ## How it works
 
@@ -82,34 +75,32 @@ runs and improves.
 
 | What | Where |
 |------|-------|
-| Population size, sim defaults | `app/src/main.rs` (`POP`, `sim_speed`) |
+| Population size, sim defaults | `app/src/main.rs` (`POPULATION`, `sim_speed`) |
 | Physics, sensors, fitness, timeouts | `core/src/car.rs` (constants) |
-| Network shape | `core/src/population.rs` (`sizes`) |
-| Mutation rate / strength, elitism | `core/src/population.rs` (`evolve`) |
+| Network shape | `core/src/population.rs` (`BRAIN_SIZES`) |
+| Mutation rate / strength, elitism, immigrants | `core/src/population.rs` (constants) |
 | Track shape and width | `core/src/track.rs` (`default_loop`) |
 
 ## Layout
 
 ```
 neuroevolution-cars/
-├─ core/                 # no external deps, unit-tested
-│  ├─ src/math.rs        # Vec2, PRNG, ray/segment geometry
+├─ core/                 # no external deps
+│  ├─ src/math.rs        # Vec2, Segment, PRNG, ray/segment geometry
 │  ├─ src/nn.rs          # feedforward net + crossover + mutation
-│  ├─ src/track.rs       # walls + checkpoint gates from a centerline
+│  ├─ src/track.rs       # walls (with bounding circles) + checkpoint gates from a centerline
 │  ├─ src/car.rs         # sensors, physics, fitness
 │  ├─ src/population.rs  # the genetic algorithm
 │  └─ examples/headless.rs
 └─ app/                  # macroquad renderer (the binary)
-   └─ src/main.rs
+   └─ src/main.rs        # camera, leader tracking, drawing, HUD
 ```
 
 ---
 
-> Notes on how this was built: the `core` crate is fully unit-tested and I verified
-> evolution actually learns (cars reach multiple laps within ~10 generations). The
-> `app` (macroquad) code type-checks against the macroquad 0.4 API, but I could **not
-> run the window itself** in my environment (no display/GPU there). If anything in the
-> rendering needs a small tweak on your machine, send me the error and I'll fix it.
+> The `core` crate is deterministic: the same seed gives the same run, and the
+> headless example shows evolution actually learns (cars reach multiple laps within
+> ~10 generations). The `app` builds against macroquad 0.4.
 
 ## Support
 

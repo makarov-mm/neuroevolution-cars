@@ -1,7 +1,9 @@
 [package]
 name = "neuro-cars"
-version = "0.1.0"
-edition = "2021"
+description = "Neuroevolution cars: a population of cars learns to drive a track"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
 
 [[bin]]
 name = "neuro-cars"
